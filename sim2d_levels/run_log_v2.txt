@@ -1,0 +1,14 @@
+[2026-11-10 00:43:15] 執行：C:\Users\cheeh\anaconda3\envs\nav2d\python.exe train_levels.py --kind ppo_waypoint --seed 0 --steps 1000000 --w-smooth 0.02 --w-turn 0.02 --out models_v2_k0.02
+[2026-11-10 00:51:32] 結束（8.3 分鐘，代碼 0）
+[2026-11-10 00:51:33] 執行：C:\Users\cheeh\anaconda3\envs\nav2d\python.exe eval_levels.py --models models_v2_k0.02 --seeds 0 --methods astar_ppo hybrid --episodes 200 --barn-episodes 500 --out results_v2_k0.02
+[2026-11-10 01:02:16] 結束（10.7 分鐘，代碼 0）
+[2026-11-10 01:02:16] 執行：C:\Users\cheeh\anaconda3\envs\nav2d\python.exe train_levels.py --kind ppo_waypoint --seed 0 --steps 1000000 --w-smooth 0.05 --w-turn 0.05 --out models_v2_k0.05
+[2026-11-10 01:10:11] 結束（7.9 分鐘，代碼 0）
+[2026-11-10 01:10:11] 執行：C:\Users\cheeh\anaconda3\envs\nav2d\python.exe eval_levels.py --models models_v2_k0.05 --seeds 0 --methods astar_ppo hybrid --episodes 200 --barn-episodes 500 --out results_v2_k0.05
+[2026-11-10 01:20:28] 結束（10.3 分鐘，代碼 0）
+[2026-11-10 01:20:28] 執行：C:\Users\cheeh\anaconda3\envs\nav2d\python.exe train_levels.py --kind ppo_waypoint --seed 0 --steps 1000000 --w-smooth 0.1 --w-turn 0.1 --out models_v2_k0.1
+[2026-11-10 01:28:26] 結束（8.0 分鐘，代碼 0）
+[2026-11-10 01:28:26] 執行：C:\Users\cheeh\anaconda3\envs\nav2d\python.exe eval_levels.py --models models_v2_k0.1 --seeds 0 --methods astar_ppo hybrid --episodes 200 --barn-episodes 500 --out results_v2_k0.1
+[2026-11-10 01:39:22] 結束（10.9 分鐘，代碼 0）
+[2026-11-10 01:39:22] 執行：C:\Users\cheeh\anaconda3\envs\nav2d\python.exe compare_reward.py --v1 results2 --seed 0 --v2 0.02=results_v2_k0.02 0.05=results_v2_k0.05 0.1=results_v2_k0.1 --models models_v2_k0.02 models_v2_k0.05 models_v2_k0.1 --out results_v2_compare
+[2026-11-10 01:39:23] 結束（0.0 分鐘，代碼 0）

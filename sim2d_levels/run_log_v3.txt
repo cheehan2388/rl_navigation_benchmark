@@ -1,0 +1,6 @@
+[2026-11-12 22:01:06] 執行：C:\Users\cheeh\anaconda3\envs\nav2d\python.exe train_levels.py --kind ppo_goal --seed 0 --steps 20000 --w-progress 1.0 --w-smooth 0.02 --w-turn 0.02 --out models_v3_p1_k0.02_quick
+[2026-11-12 22:01:40] 結束（0.6 分鐘，代碼 0）
+[2026-11-12 22:01:40] 執行：C:\Users\cheeh\anaconda3\envs\nav2d\python.exe eval_levels.py --models models_v3_p1_k0.02_quick --seeds 0 --methods ppo --episodes 5 --barn-episodes 10 --out results_v3_p1_k0.02_quick
+[2026-11-12 22:02:28] 結束（0.8 分鐘，代碼 0）
+[2026-11-12 22:02:28] 執行：C:\Users\cheeh\anaconda3\envs\nav2d\python.exe compare_reward.py --v1 results2 --seed 0 --methods ppo --kind ppo_goal --v2 p1_k0.02=results_v3_p1_k0.02_quick --models models_v3_p1_k0.02_quick --out results_v3_compare_quick
+[2026-11-12 22:02:29] 結束（0.0 分鐘，代碼 0）

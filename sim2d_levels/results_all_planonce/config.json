@@ -1,0 +1,34 @@
+{
+ "methods": [
+  "lstm",
+  "dwa",
+  "astar_ppo",
+  "astar_dwa",
+  "hybrid"
+ ],
+ "levels": [
+  "u05",
+  "u15",
+  "u25",
+  "c1",
+  "c2",
+  "c3",
+  "c4",
+  "c3b",
+  "c4b",
+  "barn"
+ ],
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "episodes": 40,
+ "barn_episodes": 50,
+ "seed0": 90000,
+ "ped_speed": 0.8,
+ "replan": false,
+ "models": "models2",
+ "out": "results_all_planonce",
+ "workers": 2
+}

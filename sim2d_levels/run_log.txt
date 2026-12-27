@@ -1,0 +1,93 @@
+[2026-11-07 15:09:40] === 開始（正式）｜Windows-11-10.0.26200-SP0｜Python 3.12.4｜CPU 8 核 ===
+[2026-11-07 15:09:40] 執行：C:\Users\cheeh\anaconda3\python.exe train_levels.py --kind ppo_waypoint --seed 0 --steps 1000000 --out models2
+[2026-11-07 15:09:40] 結束（0.0 分鐘，代碼 1）
+[2026-11-07 15:09:40] 出錯了，停止。請把 run_log.txt 和終端機的錯誤訊息給 Claude 看。
+[2026-11-07 15:10:10] === 開始（試跑）｜Windows-11-10.0.26200-SP0｜Python 3.12.4｜CPU 8 核 ===
+[2026-11-07 15:10:10] 執行：C:\Users\cheeh\anaconda3\python.exe train_levels.py --kind ppo_waypoint --seed 0 --steps 20000 --out models2_quick
+[2026-11-07 15:10:11] 結束（0.0 分鐘，代碼 1）
+[2026-11-07 15:10:11] 出錯了，停止。請把 run_log.txt 和終端機的錯誤訊息給 Claude 看。
+[2026-11-07 15:19:09] === 開始（試跑）｜Windows-10-10.0.26200-SP0｜Python 3.11.18｜CPU 8 核 ===
+[2026-11-07 15:19:09] 執行：C:\Users\cheeh\anaconda3\envs\nav2d\python.exe train_levels.py --kind ppo_waypoint --seed 0 --steps 20000 --out models2_quick
+[2026-11-07 15:20:02] 結束（0.9 分鐘，代碼 0）
+[2026-11-07 15:20:02] 執行：C:\Users\cheeh\anaconda3\envs\nav2d\python.exe train_levels.py --kind ppo_goal --seed 0 --steps 20000 --out models2_quick
+[2026-11-07 15:20:54] 結束（0.9 分鐘，代碼 0）
+[2026-11-07 15:20:54] 執行：C:\Users\cheeh\anaconda3\envs\nav2d\python.exe train_levels.py --kind lstm_goal --seed 0 --steps 10000 --out models2_quick
+[2026-11-07 15:23:48] 結束（2.9 分鐘，代碼 0）
+[2026-11-07 15:23:48] 執行：C:\Users\cheeh\anaconda3\envs\nav2d\python.exe eval_levels.py --models models2_quick --seeds 0 --episodes 5 --barn-episodes 10 --out results2_quick
+[2026-11-07 15:25:41] 結束（1.9 分鐘，代碼 1）
+[2026-11-07 15:25:41] 出錯了，停止。請把 run_log.txt 和終端機的錯誤訊息給 Claude 看。
+[2026-11-07 15:26:02] === 開始（試跑）｜Windows-10-10.0.26200-SP0｜Python 3.11.18｜CPU 8 核 ===
+[2026-11-07 15:26:02] 已有 ppo_waypoint_s0.zip，略過
+[2026-11-07 15:26:02] 已有 ppo_goal_s0.zip，略過
+[2026-11-07 15:26:02] 已有 lstm_goal_s0.zip，略過
+[2026-11-07 15:26:02] 執行：C:\Users\cheeh\anaconda3\envs\nav2d\python.exe eval_levels.py --models models2_quick --seeds 0 --episodes 5 --barn-episodes 10 --out results2_quick
+[2026-11-07 15:27:20] 結束（1.3 分鐘，代碼 0）
+[2026-11-07 15:27:20] 執行：C:\Users\cheeh\anaconda3\envs\nav2d\python.exe eval_levels.py --models models2_quick --seeds 0 --episodes 5 --barn-episodes 10 --methods astar_ppo astar_dwa hybrid --replan --out results2_quick_replan
+[2026-11-07 15:28:13] 結束（0.9 分鐘，代碼 0）
+[2026-11-07 15:28:13] 執行：C:\Users\cheeh\anaconda3\envs\nav2d\python.exe eval_levels.py --models models2_quick --seeds 0 --episodes 5 --barn-episodes 10 --levels c3 c4 --ped-speed 0.5 --out results2_quick_ped0.5
+[2026-11-07 15:28:27] 結束（0.2 分鐘，代碼 0）
+[2026-11-07 15:28:27] 執行：C:\Users\cheeh\anaconda3\envs\nav2d\python.exe eval_levels.py --models models2_quick --seeds 0 --episodes 5 --barn-episodes 10 --levels c3 c4 --ped-speed 1.2 --out results2_quick_ped1.2
+[2026-11-07 15:28:42] 結束（0.2 分鐘，代碼 0）
+[2026-11-07 15:28:42] 執行：C:\Users\cheeh\anaconda3\envs\nav2d\python.exe analyze_levels.py --main results2_quick --replan results2_quick_replan --ped results2_quick_ped0.5 results2_quick_ped1.2 --models models2_quick
+[2026-11-07 15:28:50] 結束（0.1 分鐘，代碼 0）
+[2026-11-07 15:28:50] === 全部完成。主要結果在 results2_quick/，失敗分析圖在 results2_quick/analysis/ ===
+[2026-11-07 15:31:26] === 開始（正式）｜Windows-11-10.0.26200-SP0｜Python 3.12.4｜CPU 8 核 ===
+[2026-11-07 15:31:26] 執行：C:\Users\cheeh\anaconda3\python.exe train_levels.py --kind ppo_waypoint --seed 0 --steps 1000000 --out models2
+[2026-11-07 15:31:27] 結束（0.0 分鐘，代碼 1）
+[2026-11-07 15:31:27] 出錯了，停止。請把 run_log.txt 和終端機的錯誤訊息給 Claude 看。
+[2026-11-07 15:32:09] === 開始（正式）｜Windows-10-10.0.26200-SP0｜Python 3.11.18｜CPU 8 核 ===
+[2026-11-07 15:32:09] 執行：C:\Users\cheeh\anaconda3\envs\nav2d\python.exe train_levels.py --kind ppo_waypoint --seed 0 --steps 1000000 --out models2
+[2026-11-07 15:32:33] === 開始（正式）｜Windows-11-10.0.26200-SP0｜Python 3.12.4｜CPU 8 核 ===
+[2026-11-07 15:32:33] 執行：C:\Users\cheeh\anaconda3\python.exe train_levels.py --kind ppo_waypoint --seed 0 --steps 1000000 --out models2
+[2026-11-07 15:32:33] 結束（0.0 分鐘，代碼 1）
+[2026-11-07 15:32:33] 出錯了，停止。請把 run_log.txt 和終端機的錯誤訊息給 Claude 看。
+[2026-11-07 15:33:07] === 開始（正式）｜Windows-10-10.0.26200-SP0｜Python 3.11.18｜CPU 8 核 ===
+[2026-11-07 15:33:07] 執行：C:\Users\cheeh\anaconda3\envs\nav2d\python.exe train_levels.py --kind ppo_waypoint --seed 0 --steps 1000000 --out models2
+[2026-11-07 15:33:13] === 開始（正式）｜Windows-10-10.0.26200-SP0｜Python 3.11.18｜CPU 8 核 ===
+[2026-11-07 15:33:13] 執行：C:\Users\cheeh\anaconda3\envs\nav2d\python.exe train_levels.py --kind ppo_waypoint --seed 0 --steps 1000000 --out models2
+[2026-11-07 15:41:53] 結束（9.7 分鐘，代碼 0）
+[2026-11-07 15:41:53] 執行：C:\Users\cheeh\anaconda3\envs\nav2d\python.exe train_levels.py --kind ppo_waypoint --seed 1 --steps 1000000 --out models2
+[2026-11-07 15:43:23] 結束（10.2 分鐘，代碼 0）
+[2026-11-07 15:43:23] 執行：C:\Users\cheeh\anaconda3\envs\nav2d\python.exe train_levels.py --kind ppo_waypoint --seed 1 --steps 1000000 --out models2
+[2026-11-07 15:52:08] 結束（10.2 分鐘，代碼 0）
+[2026-11-07 15:52:08] 執行：C:\Users\cheeh\anaconda3\envs\nav2d\python.exe train_levels.py --kind ppo_waypoint --seed 2 --steps 1000000 --out models2
+[2026-11-07 15:53:39] 結束（10.3 分鐘，代碼 0）
+[2026-11-07 15:53:39] 執行：C:\Users\cheeh\anaconda3\envs\nav2d\python.exe train_levels.py --kind ppo_waypoint --seed 2 --steps 1000000 --out models2
+[2026-11-07 16:02:18] 結束（10.2 分鐘，代碼 0）
+[2026-11-07 16:02:18] 執行：C:\Users\cheeh\anaconda3\envs\nav2d\python.exe train_levels.py --kind ppo_goal --seed 0 --steps 1000000 --out models2
+[2026-11-07 16:03:49] 結束（10.2 分鐘，代碼 0）
+[2026-11-07 16:03:49] 執行：C:\Users\cheeh\anaconda3\envs\nav2d\python.exe train_levels.py --kind ppo_goal --seed 0 --steps 1000000 --out models2
+[2026-11-07 16:11:38] 結束（9.3 分鐘，代碼 0）
+[2026-11-07 16:11:38] 執行：C:\Users\cheeh\anaconda3\envs\nav2d\python.exe train_levels.py --kind ppo_goal --seed 1 --steps 1000000 --out models2
+[2026-11-07 16:13:07] 結束（9.3 分鐘，代碼 0）
+[2026-11-07 16:13:07] 執行：C:\Users\cheeh\anaconda3\envs\nav2d\python.exe train_levels.py --kind ppo_goal --seed 1 --steps 1000000 --out models2
+[2026-11-07 16:53:45] 結束（42.1 分鐘，代碼 0）
+[2026-11-07 16:53:45] 執行：C:\Users\cheeh\anaconda3\envs\nav2d\python.exe train_levels.py --kind ppo_goal --seed 2 --steps 1000000 --out models2
+[2026-11-07 16:55:09] 結束（42.0 分鐘，代碼 0）
+[2026-11-07 16:55:09] 執行：C:\Users\cheeh\anaconda3\envs\nav2d\python.exe train_levels.py --kind ppo_goal --seed 2 --steps 1000000 --out models2
+[2026-11-07 17:03:03] 結束（9.3 分鐘，代碼 0）
+[2026-11-07 17:03:03] 執行：C:\Users\cheeh\anaconda3\envs\nav2d\python.exe train_levels.py --kind lstm_goal --seed 0 --steps 500000 --out models2
+[2026-11-07 17:04:22] 結束（9.2 分鐘，代碼 0）
+[2026-11-07 17:04:22] 執行：C:\Users\cheeh\anaconda3\envs\nav2d\python.exe train_levels.py --kind lstm_goal --seed 0 --steps 1000000 --out models2
+[2026-11-07 18:14:40] 結束（71.6 分鐘，代碼 0）
+[2026-11-07 18:14:40] 執行：C:\Users\cheeh\anaconda3\envs\nav2d\python.exe train_levels.py --kind lstm_goal --seed 1 --steps 500000 --out models2
+[2026-11-07 19:41:28] 結束（157.1 分鐘，代碼 0）
+[2026-11-07 19:41:28] 執行：C:\Users\cheeh\anaconda3\envs\nav2d\python.exe train_levels.py --kind lstm_goal --seed 1 --steps 1000000 --out models2
+[2026-11-07 19:42:46] 結束（88.1 分鐘，代碼 0）
+[2026-11-07 19:42:46] 執行：C:\Users\cheeh\anaconda3\envs\nav2d\python.exe train_levels.py --kind lstm_goal --seed 2 --steps 500000 --out models2
+[2026-11-07 20:54:13] 結束（71.4 分鐘，代碼 0）
+[2026-11-07 20:54:13] 執行：C:\Users\cheeh\anaconda3\envs\nav2d\python.exe eval_levels.py --models models2 --seeds 0 1 2 --episodes 200 --barn-episodes 500 --out results2
+[2026-11-08 00:24:56] 結束（210.7 分鐘，代碼 1073807364）
+[2026-11-08 00:24:56] 出錯了，停止。請把 run_log.txt 和終端機的錯誤訊息給 Claude 看。
+[2026-11-08 19:14:13] === 開始（正式）｜Windows-10-10.0.26200-SP0｜Python 3.11.18｜CPU 8 核 ===
+[2026-11-08 19:14:13] 執行：C:\Users\cheeh\anaconda3\envs\nav2d\python.exe eval_levels.py --models models2 --seeds 0 1 2 --episodes 200 --barn-episodes 500 --out results2
+[2026-11-08 23:15:15] 結束（241.0 分鐘，代碼 0）
+[2026-11-08 23:15:15] 執行：C:\Users\cheeh\anaconda3\envs\nav2d\python.exe eval_levels.py --models models2 --seeds 0 1 2 --episodes 200 --barn-episodes 500 --methods astar_ppo astar_dwa hybrid --replan --out results2_replan
+[2026-11-09 01:05:15] 結束（110.0 分鐘，代碼 0）
+[2026-11-09 01:05:15] 執行：C:\Users\cheeh\anaconda3\envs\nav2d\python.exe eval_levels.py --models models2 --seeds 0 1 2 --episodes 200 --barn-episodes 500 --levels c3 c4 --ped-speed 0.5 --out results2_ped0.5
+[2026-11-09 01:11:37] 結束（6.4 分鐘，代碼 0）
+[2026-11-09 01:11:37] 執行：C:\Users\cheeh\anaconda3\envs\nav2d\python.exe eval_levels.py --models models2 --seeds 0 1 2 --episodes 200 --barn-episodes 500 --levels c3 c4 --ped-speed 1.2 --out results2_ped1.2
+[2026-11-09 01:17:51] 結束（6.2 分鐘，代碼 0）
+[2026-11-09 01:17:51] 執行：C:\Users\cheeh\anaconda3\envs\nav2d\python.exe analyze_levels.py --main results2 --replan results2_replan --ped results2_ped0.5 results2_ped1.2 --models models2
+[2026-11-09 01:18:18] 結束（0.5 分鐘，代碼 0）
+[2026-11-09 01:18:18] === 全部完成。主要結果在 results2/，失敗分析圖在 results2/analysis/ ===

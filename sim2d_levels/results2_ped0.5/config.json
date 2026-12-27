@@ -1,0 +1,27 @@
+{
+ "methods": [
+  "ppo",
+  "lstm",
+  "astar_ppo",
+  "dwa",
+  "astar_dwa",
+  "hybrid"
+ ],
+ "levels": [
+  "c3",
+  "c4"
+ ],
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "episodes": 200,
+ "barn_episodes": 500,
+ "seed0": 90000,
+ "ped_speed": 0.5,
+ "replan": false,
+ "models": "models2",
+ "out": "results2_ped0.5",
+ "workers": 8
+}

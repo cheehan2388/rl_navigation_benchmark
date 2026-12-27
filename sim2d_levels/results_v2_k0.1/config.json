@@ -1,0 +1,27 @@
+{
+ "methods": [
+  "astar_ppo",
+  "hybrid"
+ ],
+ "levels": [
+  "u05",
+  "u15",
+  "u25",
+  "c1",
+  "c2",
+  "c3",
+  "c4",
+  "barn"
+ ],
+ "seeds": [
+  0
+ ],
+ "episodes": 200,
+ "barn_episodes": 500,
+ "seed0": 90000,
+ "ped_speed": 0.8,
+ "replan": false,
+ "models": "models_v2_k0.1",
+ "out": "results_v2_k0.1",
+ "workers": 8
+}
