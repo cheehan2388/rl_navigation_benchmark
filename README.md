@@ -1,26 +1,40 @@
-# RL Navigation Benchmark: when does PPO help a mobile robot?
+# RL Navigation Benchmark: passing navigation levels with PPO, and what the failures reveal about RL
 
 Part 1 of the project *"Take Me to the chair nearest to the table: Scene Graph Item Search and PPO Navigation in a Digital Twin"*.
 
-**Question.** What role should a PPO policy play in the navigation stack of a small differential-drive robot
-(TurtleBot3 Burger: 0.22 m/s, 360° LiDAR, 3.5 m range)?
+**Goal.** Make a PPO-driven robot (TurtleBot3 Burger size: 0.22 m/s, 360° LiDAR with 3.5 m range) pass 8 test
+levels, and use every level it fails to find out where reinforcement learning is limited. A level counts as passed
+only if every training seed reaches ≥ 80 % success.
 
-**Answer.** A fast reflex inside a classical stack, not a replacement for it. On its own, PPO passes 1 of 8 test
-levels. Each of its failures needed a different fix (A* subgoals, replanning, a turning penalty, a DWA safety net),
-and in the final system PPO drives only when the path is blocked or something moves toward the robot.
+Levels: U-trap 0.5 / 1.5 / 2.5 m (dead ends), C1 winding corridor, C2 pop-up obstacle, C3 pedestrian that stops,
+C3b head-on pedestrian that never stops, 50 BARN maps (clutter).
 
-| | |
+**Outcome**
+
+| | Levels passed |
 |---|---|
-| Pure PPO | **1/8** levels passed: reacts fast, but gets stuck in dead ends |
-| Classical A* + DWA (replan 1 Hz) | **7/8**: fails only the head-on walker |
-| Hybrid: DWA drives, PPO takes over when blocked | **6/8** in 2D, **20/20** BARN worlds in Gazebo |
-| Head-on walker that never stops (C3b) | **0 %** for every method; with a LiDAR-based pedestrian prediction (no retraining): A*+PPO **16 → 88 %** at 0.4 m/s, Hybrid **0 → 62 %** at 0.8 m/s |
+| Pure PPO | **1/8** (only C3) |
+| At least one PPO-based method | **7/8**, all except C3b (C1 only by A*+PPO + ω penalty, tested on seed 0 only) |
+| Best single PPO-based method | **6/8**: Hybrid (3 seeds); A*+PPO + ω penalty (seed 0 only) |
+| Classical reference, A* + DWA | **7/8**, all except C3b |
+| Not passed by any method | C3b: best 62 % (Hybrid + pedestrian prediction, 0.8 m/s) |
+| Gazebo, Hybrid on BARN worlds | **20/20** worlds reached |
 
-Pass = every training seed ≥ 80 % success on that level. Test levels: U-trap 0.5 / 1.5 / 2.5 m, C1 winding corridor,
-C2 pop-up obstacle, C3 pedestrian that stops, C3b head-on pedestrian that never stops, 50 BARN maps.
+**What the failed levels showed about RL** (level by level: [table](#back-to-the-goal-the-levels-and-what-they-showed-about-rl))
+
+1. **It cannot plan around dead ends.** Pure PPO scores 0 % on U1.5 and U2.5; an exploration bonus reaches 51 % and 0 %. Only an A* subgoal solved them.
+2. **It learns the side effects of its reward.** Rewarded for progress toward a subgoal, it turns hard and clips corners in C1. A turning penalty fixed it (62 → 95 %, seed 0), but larger penalties made it worse again (74 %, 65 %).
+3. **On static maps it is weaker than classical control.** A*+PPO 4/8 vs A*+DWA 7/8 (C1 47 % vs 100 %, BARN 89 % vs 100 %).
+4. **It cannot see motion in a single LiDAR frame.** Every method, RL or not, hits the head-on walker (C3b 0 %). The fix was a motion prediction outside the policy; PPO itself was not changed.
+5. **It is sensitive to differences from its training simulator.** With a 0.6 s control delay: A*+PPO 52 %, A*+DWA and Hybrid 100 % (quick test).
+6. **Its results depend on the training seed.** Same settings, three seeds: A*+PPO on C1 70 / 22.5 / 47.5 % (replan 1 Hz), on C2 0 / 0 / 52.5 % (plan once).
+
+**Where RL still helped:** reacting to something that moves toward the robot. With the prediction, on C3b at
+0.4 m/s A*+PPO reaches 88 % vs 58 % for A*+DWA (59 % vs 10 % at 0.8 m/s). So the final design uses PPO as a fast
+reflex inside a classical stack (the Hybrid), not as a replacement for it.
 
 **Contents:** [Demo](#demo) · [Each method and the problem it solves](#each-method-and-the-problem-it-solves) ·
-[Final success matrix](#final-success-matrix) · [Back to the goal: what does RL add?](#back-to-the-goal-what-does-rl-concretely-add) ·
+[Final success matrix](#final-success-matrix) · [Back to the goal](#back-to-the-goal-the-levels-and-what-they-showed-about-rl) ·
 [Limitations](#limitations) · [Reproduce](#reproducibility-in-one-minute) · [Gazebo](#gazebo-barn-worlds-ros-2-jazzy--gazebo-harmonic) ·
 [中文說明](#中文說明)
 
@@ -115,29 +129,42 @@ Every method passes C4 and fails C3b, so every pass count in RESULTS.md is exact
 come from the presentation: the code is included (`sim2d_levels/predict_pipeline.py`), but the per-episode logs are
 not, and these rows have not been re-run in this repository.
 
-## Back to the goal: what does RL concretely add?
+## Back to the goal: the levels, and what they showed about RL
 
-The goal was to find the role PPO should play. Going back over the results:
+The goal was to pass the 8 levels and learn from every failure. Level by level (success %, mean over training seeds;
+"best PPO-based" = the best method that contains PPO):
+
+| Level | What it tests | Pure PPO | Best PPO-based result | Passed? | What it showed about RL |
+|---|---|---|---|---|---|
+| U-0.5 | Shallow dead end | 70 | 100 (A*+PPO, Hybrid); 99 with the revisit penalty, no map | ✔ | A shallow dead end can be escaped with an exploration bonus |
+| U-1.5 | Dead end | 0 | 100 (A*+PPO, Hybrid) | ✔ | Needs a planner: the exploration bonus reaches only 51 % |
+| U-2.5 | Deep dead end | 0 | 100 (A*+PPO) | ✔ | Needs a planner: the exploration bonus reaches 0 % |
+| C1 | Winding corridor, sharp corners | 0 | 95 (A*+PPO + ω penalty, seed 0); Hybrid 79 | ✔ (seed 0 only) | Side effects of the reward: corner cutting; fixed by reward shaping, which is sensitive to its weight |
+| C2 | Pop-up obstacle | 42 | 100 (Hybrid, replan 1 Hz); 99 with the revisit penalty | ✔ | A plan made once goes stale (A*+PPO plan once 18 %); fresh information mattered more than the policy |
+| C3 | Pedestrian that stops | 98 | 100 | ✔ | RL handles a pedestrian that stops |
+| C3b | Head-on pedestrian that never stops | 3 | 62 (Hybrid + prediction, 0.8 m/s); 88 at 0.4 m/s (A*+PPO + prediction, one seed 77.5) | ✘ | A single LiDAR frame carries no velocity; the prediction had to be added outside the policy |
+| BARN | 50 cluttered maps | 39 | 100 (Hybrid) | ✔ | In static clutter the classical planner is more reliable (A*+PPO 89 %, one seed 72 %) |
+
+Across all levels:
 
 | Finding | Evidence |
 |---|---|
 | PPO alone cannot plan | Pure PPO passes 1/8 levels; A*+PPO 4/8 vs A*+DWA 7/8 (replan 1 Hz, 3 seeds) |
-| Each PPO failure has a different cause and fix | U-trap (local minimum) → A* subgoal: U2.5 0 → 100 %. C2 (stale path) → replanning: 18 → 89 %. C1 (corner cutting) → ω penalty: 62 → 95 % (seed 0) |
-| PPO adds value for moving obstacles | Head-on walker with motion prediction: at 0.4 m/s A*+PPO 88 % vs A*+DWA 58 %; at 0.8 m/s 59 % vs 10 % |
+| Each PPO failure had a different cause and fix | U-trap (local minimum) → A* subgoal: U2.5 0 → 100 %. C2 (stale path) → replanning: 18 → 89 %. C1 (corner cutting) → ω penalty: 62 → 95 % (seed 0) |
 | Classical control is more robust to model error | 0.6 s control delay: A*+PPO 52 %, A*+DWA and Hybrid 100 % (quick test: 5 levels × 5 episodes, seed 0; [summary](sim2d_levels/results_mismatch_quick/summary.md)) |
+| Results vary with the training seed | Same settings, three seeds (replan 1 Hz): A*+PPO on C1 70 / 22.5 / 47.5 %; Hybrid on C1 100 / 62.5 / 75 % |
+| PPO adds value for moving obstacles | Head-on walker with motion prediction: at 0.4 m/s A*+PPO 88 % vs A*+DWA 58 %; at 0.8 m/s 59 % vs 10 % |
 | Best compromise: Hybrid | 6/8 levels in 2D; 20/20 BARN worlds in Gazebo |
 
-**Where RL helps.** Reacting to something that comes toward the robot. DWA treats every obstacle as static during its
-1.5 s rollouts, and obstacles farther than 0.4 m from a rollout do not change its score, so against a walker that never stops it reacts
-too late or stops in front of him. PPO has no such hand-written rule, and with the prediction it side-steps in time
-far more often. A decision costs about 0.7 ms, and the same trained model was reused in the Hybrid, with the
-prediction and in Gazebo without retraining.
+**Where RL still helped.** Reacting to something that comes toward the robot. DWA treats every obstacle as static
+during its 1.5 s rollouts, and obstacles farther than 0.4 m from a rollout do not change its score, so against a
+walker that never stops it reacts too late or stops in front of him. PPO has no such hand-written rule, and with the
+prediction it side-steps in time far more often. A decision costs about 0.7 ms, and the same trained model was reused
+in the Hybrid, with the prediction and in Gazebo without retraining.
 
-**Where RL does not help.** Planning (dead ends need A* subgoals), static maps (A*+DWA is better) and robustness to
-delays (PPO was trained without them).
-
-**Takeaway:** give PPO a short goal (A*), a fresh path (replanning) and a classical safety net (DWA), and let it act
-when something moves toward the robot.
+**Takeaway:** PPO reached the levels only with help from outside the policy: a short goal (A*), a fresh path
+(replanning), a reward tuned against its side effects and a classical safety net (DWA). Its own contribution is a
+fast reaction when something moves toward the robot.
 
 ## Limitations
 
@@ -268,9 +295,31 @@ Methods: `ppo`, `lstm`, `astar_ppo`, `dwa`, `astar_dwa`, `hybrid` (add `-p repla
 
 ## 中文說明
 
-**問題：** 一台小型差速機器人（TurtleBot3 Burger，0.22 m/s，360° 光達），PPO 在導航裡應該扮演什麼角色？
+**目標：** 讓一台由 PPO 控制的小型差速機器人（TurtleBot3 Burger 大小，0.22 m/s，360° 光達、看 3.5 m）通過 8 個測試關卡，並從每一個沒過的關卡找出強化學習（RL）的限制。過關標準：每個訓練種子的成功率都要 ≥ 80 %。
 
-**答案：** 當傳統導航架構裡的「快速反射」，而不是取代它。單獨用 PPO 只過 8 關裡的 1 關；它的每一種失敗都需要不同的修法（A* 子目標、重新規劃、轉彎懲罰、DWA 當安全網）。最後的系統裡，PPO 只在路被擋住、或有東西朝車子過來時才接手。
+關卡：U 形死路 0.5 / 1.5 / 2.5 m、C1 蜿蜒走廊、C2 突然出現的障礙物、C3 會停下的行人、C3b 迎面走來不會停的行人、BARN 50 張雜亂地圖。
+
+**結果**
+
+| | 過關數 |
+|---|---|
+| 純 PPO | **1/8**（只有 C3） |
+| 至少有一個含 PPO 的方法過 | **7/8**，只差 C3b（C1 只有 A*+PPO + ω 懲罰過，而且只測了種子 0） |
+| 單一方法最好 | **6/8**：Hybrid（3 個種子）；A*+PPO + ω 懲罰（只有種子 0） |
+| 傳統方法 A* + DWA（對照） | **7/8**，只差 C3b |
+| 沒有任何方法過 | C3b：最好 62 %（Hybrid + 行人預測，0.8 m/s） |
+| Gazebo，Hybrid 跑 BARN 地圖 | **20/20** 全部到達 |
+
+**沒過的關卡告訴我們 RL 的哪些限制**
+
+1. **不會規劃、繞不出死路。** 純 PPO 在 U1.5、U2.5 都是 0 %；加了探索獎勵也只有 51 % 和 0 %，最後靠 A* 子目標才解決。
+2. **會學到獎勵的副作用。** 獎勵它朝子目標前進，它就在 C1 急轉切牆角。加轉彎懲罰後 62 → 95 %（種子 0），但懲罰再加大又變差（74 %、65 %）。
+3. **靜態地圖上比傳統控制弱。** A*+PPO 4/8，A*+DWA 7/8（C1 47 % vs 100 %，BARN 89 % vs 100 %）。
+4. **一張光達畫面看不出東西在動。** 不管是不是 RL，所有方法都撞上迎面行人（C3b 0 %）。解法是在策略外面加行人預測，PPO 本身沒改。
+5. **對跟訓練模擬器不一樣的情況很敏感。** 控制延遲 0.6 秒：A*+PPO 52 %，A*+DWA 和 Hybrid 100 %（快速測試）。
+6. **結果跟訓練種子有關。** 同樣的設定、三個種子：A*+PPO 在 C1 是 70 / 22.5 / 47.5 %（每秒重新規劃），在 C2 是 0 / 0 / 52.5 %（只規劃一次）。
+
+**RL 還是有幫上忙的地方：** 面對朝車子過來的東西。加了預測後，C3b 0.4 m/s 時 A*+PPO 88 %、A*+DWA 58 %（0.8 m/s 時 59 % vs 10 %）。所以最後的設計是讓 PPO 當傳統架構裡的快速反射（Hybrid），而不是取代傳統架構。
 
 ### 每個方法解決什麼問題
 
@@ -284,11 +333,21 @@ Methods: `ppo`, `lstm`, `astar_ppo`, `dwa`, `astar_dwa`, `hybrid` (add `-p repla
 | 5 | **Hybrid**（平常 DWA，路被擋住換 PPO） | A*+DWA 靜態地圖很穩但閃不了會動的東西；A*+PPO 靜態地圖比較弱 | 連續 3 次（0.6 s）檢查到路線 0.12 m 內有障礙就換 PPO，一次沒擋就換回 DWA；PPO 不重新訓練 | **6/8**（A*+PPO 4/8、A*+DWA 7/8）；C1 更平順；Gazebo **20/20** | C3b 迎面行人 0 % |
 | 6 | **行人運動預測**（受 DRL-VO 啟發） | 單張光達畫面分不出行人和柱子，所有方法都撞上迎面行人 | 追蹤光達點群、估速度、等速預測 3 秒；預測位置膨脹 0.6 m 放進 A* 地圖，每 0.4 秒重新規劃；有東西在 3 m 內靠近時 Hybrid 換 PPO；PPO 看不到速度、不重新訓練 | C3b 0.4 m/s：A*+PPO 16 → 88 %、Hybrid 0 → 75 %、A*+DWA 0 → 58 %；0.8 m/s：59 %、62 %、10 %（原本全部 0 %） | 0.8 m/s 沒有任何方法達到 80 % 過關標準 |
 
-### 回到目標：RL 具體幫了什麼？
+### 回到目標：每一關告訴我們什麼
 
-* **有幫助：** 面對朝車子過來的東西。DWA 預演時把所有障礙物當成靜止，而且離軌跡 0.4 m 以外的東西不影響分數，所以遇到不會停的迎面行人，它不是太晚反應，就是停在行人面前。加了預測之後，A*+PPO 在 0.4 m/s 是 88 %（A*+DWA 58 %），0.8 m/s 是 59 %（A*+DWA 10 %）。而且同一個 PPO 模型在 Hybrid、行人預測、Gazebo 裡都沒有重新訓練。
-* **沒有幫助：** 規劃（死路要靠 A* 子目標）、靜態地圖（A*+DWA 比較好）、對延遲的耐受度（0.6 s 控制延遲：A*+PPO 52 %，A*+DWA 和 Hybrid 100 %，快速測試）。
-* **結論：** 給 PPO 一個近的目標（A*）、一條新的路線（重新規劃）、一張傳統的安全網（DWA），只在有東西朝車子過來時讓它出手。
+| 關卡 | 考什麼 | 純 PPO | 含 PPO 的最好結果 | 過關？ | 告訴我們 RL 的什麼 |
+|---|---|---|---|---|---|
+| U-0.5 | 淺的死路 | 70 | 100（A*+PPO、Hybrid）；不用地圖的重訪懲罰 99 | ✔ | 淺的死路靠探索獎勵就出得來 |
+| U-1.5 | 死路 | 0 | 100（A*+PPO、Hybrid） | ✔ | 要靠規劃器：探索獎勵只有 51 % |
+| U-2.5 | 深的死路 | 0 | 100（A*+PPO） | ✔ | 要靠規劃器：探索獎勵 0 % |
+| C1 | 蜿蜒走廊、急彎 | 0 | 95（A*+PPO + ω 懲罰，種子 0）；Hybrid 79 | ✔（只有種子 0） | 獎勵的副作用：切牆角；靠調獎勵修，但對權重很敏感 |
+| C2 | 突然出現的障礙物 | 42 | 100（Hybrid，每秒重新規劃）；重訪懲罰 99 | ✔ | 只規劃一次的路線會過期（A*+PPO 18 %）；新資訊比策略本身重要 |
+| C3 | 會停下的行人 | 98 | 100 | ✔ | 行人會停的情況 RL 處理得來 |
+| C3b | 迎面走來、不會停的行人 | 3 | 62（Hybrid + 預測，0.8 m/s）；0.4 m/s 時 88（A*+PPO + 預測，有一個種子 77.5） | ✘ | 一張光達畫面沒有速度資訊；預測得從策略外面加 |
+| BARN | 50 張雜亂地圖 | 39 | 100（Hybrid） | ✔ | 靜態雜亂環境裡傳統規劃器比較穩（A*+PPO 89 %，有一個種子 72 %） |
+
+* **RL 幫上忙的地方：** 面對朝車子過來的東西。DWA 預演時把所有障礙物當成靜止，而且離軌跡 0.4 m 以外的東西不影響分數，所以遇到不會停的迎面行人，它不是太晚反應，就是停在行人面前。PPO 沒有這種寫死的規則，加了預測後比較常及時側移。同一個 PPO 模型在 Hybrid、行人預測、Gazebo 裡都沒有重新訓練。
+* **結論：** PPO 能過關，都是靠策略以外的幫忙：近的目標（A*）、新的路線（重新規劃）、針對副作用調過的獎勵、傳統的安全網（DWA）。它自己的貢獻是：有東西朝車子過來時反應快。
 
 ### 其他
 
