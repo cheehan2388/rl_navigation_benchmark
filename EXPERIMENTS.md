@@ -136,3 +136,28 @@ python tools/render_utrap_single.py          # needs env WHICH=ppo|cur|astar ; v
 ```
 
 Other video scripts in `tools/` (`render_*.py`) re-create every demo video; they read the same models and seeds.
+
+## E12 Pedestrian motion prediction (code only; results from the presentation)
+
+`predict_pipeline.py` defines `PredictPipeline(method, model)`, a drop-in replacement for `planners2.Pipeline2` with
+replanning on: LiDAR points that are not on the map are clustered and tracked, velocity = EMA 0.5 of the centre
+displacement / 0.2 s, objects faster than 0.15 m/s are predicted 3 s ahead at constant velocity, and the predicted
+positions (inflated 0.6 m) are added to the A* map; A* replans every 2 decisions (0.4 s). For `hybrid` it also forces
+PPO while a moving object within 3 m approaches the robot faster than 0.1 m/s. Settings can be changed through the
+environment variables `P_H` (horizon, s), `P_INF` (inflation, m), `P_EVERY` (replan interval, decisions) and `P_DYN`
+(hand-over rule on/off). A control run without prediction uses `P_H=0 P_DYN=0`.
+
+The evaluation script and the per-episode logs of the presentation runs (methods astar_ppo / hybrid / astar_dwa,
+40 episodes per level per seed, test seeds 90000 + episode, C3b at 0.8 and 0.4 m/s) are not in this repository; the
+numbers are in `docs/final_matrix_presentation.md` and have not been re-run here.
+
+## E13 Model mismatch, quick test
+
+```bash
+python mismatch_eval.py --quick     # 5 episodes per level (u15, c1, c2, c3, barn), training seed 0
+```
+
+Factors, one at a time: LiDAR noise and dropout, control delay (0–3 decisions of 0.2 s), achieved speed, acceleration
+limit, real wheel-speed limit |v| + 0.08|ω| ≤ 0.22, localisation noise. Methods A*+DWA, A*+PPO, Hybrid with 1 Hz
+replanning. The stored summary of the quick run is `results_mismatch_quick/summary.md` (per-episode file not kept).
+The full run (`python mismatch_eval.py`, 30 episodes, seeds 0–2) has not been done.
