@@ -122,7 +122,7 @@ prediction rows: 40), pedestrians 0.8 m/s. † seed 0 only. Source: [docs/final_
 | A* replan 1 Hz | Hybrid | **100** | **100** | **99** | 79 | **100** | **100** | 0 | **100** | 6/8 | 3 |
 | A* replan 1 Hz | A*+DWA | **100** | **100** | **100** | **100** | **100** | **100** | 0 | **100** | 7/8 | 1 |
 | Replan + pedestrian prediction | A*+PPO | **100** | **100** | **100** | 55 | **94** | **100** | 59 | 90 | 5/8 | 3 |
-| Replan + pedestrian prediction | Hybrid | **100** | **100** | **100** | 83 | **100** | **100** | 83 | **100** | 8/8 | 3 |
+| Replan + pedestrian prediction | Hybrid | **100** | **100** | **100** | 83 | **100** | **100** | 62 | **100** | 6/8 | 3 |
 | Replan + pedestrian prediction | A*+DWA | **100** | **100** | **100** | **100** | **100** | **100** | 10 | **100** | 7/8 | 1 |
 
 **Two level sets.** This table (and the presentation) uses C3b as the 8th level. [RESULTS.md](RESULTS.md), which
