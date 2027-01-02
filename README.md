@@ -95,10 +95,12 @@ next step.
 | 3 | **A* replanning, 1 Hz** | Stale path: obstacles that appear after planning | A* re-plans every second with the current LiDAR hits marked as obstacles | A*+PPO C2 18 → 89 %; **4/8** | C1 47 %, BARN 89 % |
 | 4 | **ω penalty** (k = 0.02, reward shaping) | C1: the subgoal is already past the wall tip, so PPO turns hard and clips the corner | Reward −k·\|Δω\| − k·\|ω\|·1[\|ω\| > 1] | C1 62 → 95 % (seed 0); sharp-turn steps 5.7 → 1.0 % | Still occasional corner hits; C2 18 % with plan-once A* |
 | 5 | **Hybrid** (DWA by default, PPO when blocked) | A*+DWA is safe on static maps but cannot dodge moving obstacles; A*+PPO is weaker on static maps | DWA follows the A* path; if a LiDAR hit is within 0.12 m of the path for 3 checks in a row (0.6 s), PPO takes over; one clear check hands back to DWA. Same PPO model, no retraining | **6/8** (A*+PPO 4/8, A*+DWA 7/8); smoother C1 (mean \|Δω\| 0.040 vs 0.096 for A*+PPO with ω penalty; plan once, seed 0); Gazebo **20/20** | C3b head-on walker 0 % |
-| 6 | **Pedestrian motion prediction** (inspired by DRL-VO) | One LiDAR frame cannot tell a walker from a pillar, so every method hits the head-on walker | Cluster LiDAR points that are not on the map, track them, estimate velocity, predict 3 s ahead at constant velocity; predicted positions (inflated 0.6 m) go into the A* map, replan every 0.4 s; Hybrid also hands over to PPO when something within 3 m approaches. PPO never sees the velocity and is not retrained | C3b at 0.4 m/s: A*+PPO 16 → 88 %, Hybrid 0 → 75 %, A*+DWA 0 → 58 %. At 0.8 m/s: A*+PPO 59 %, Hybrid 62 %, A*+DWA 10 % (all 0 % before) | No method reaches the 80 % pass bar on C3b at 0.8 m/s |
+| 6 | **Pedestrian motion prediction** (inspired by DRL-VO) | One LiDAR frame cannot tell a walker from a pillar, so every method hits the head-on walker | Cluster LiDAR points that are not on the map, track them, estimate velocity, predict 3 s ahead at constant velocity; predicted positions (inflated 0.6 m) go into the A* map, replan every 0.4 s; Hybrid also hands over to PPO when something within 3 m approaches. PPO never sees the velocity and is not retrained | C3b at 0.4 m/s: A*+PPO 16 → 88 %, Hybrid 0 → 75 % (83 % in a separate run, see notes), A*+DWA 0 → 58 %. At 0.8 m/s: A*+PPO 59 %, Hybrid 62 %, A*+DWA 10 % (all 0 % before) | No method reaches the 80 % pass bar on C3b at 0.8 m/s |
 
 Notes. Success = mean over 3 training seeds × 40 episodes (revisit penalty: 2 seeds; ω penalty: seed 0 only; A*+DWA
-has no training seed, one run). At 0.4 m/s the "before" numbers use the same 0.4 s replanning without prediction, so
+has no training seed, one run). Hybrid + prediction on C3b at 0.4 m/s: 75 % (seeds 72.5 / 82.5 / 70) in the runs
+used in this README; a separate run on the author's own server with the same settings reached 83 %. Its per-seed
+values and logs are not included, so it is not counted as a pass. At 0.4 m/s the "before" numbers use the same 0.4 s replanning without prediction, so
 they isolate the effect of the prediction; at 0.8 m/s the "before" numbers use 1 Hz replanning, so part of the gain may
 come from the faster replanning. How the prediction reaches A*: the planner is unchanged; the predicted positions
 are drawn into its grid as extra blocked cells, so A* simply routes around where the walker is going to be.
@@ -331,7 +333,7 @@ Methods: `ppo`, `lstm`, `astar_ppo`, `dwa`, `astar_dwa`, `hybrid` (add `-p repla
 | 3 | **A* 每秒重新規劃** | 路線過期：規劃後才出現的障礙物 | 每秒把光達看到的點標進地圖重新規劃 | A*+PPO 的 C2 18 → 89 %；**4/8** | C1 47 %、BARN 89 % |
 | 4 | **ω 轉彎懲罰**（k = 0.02） | C1：子目標已經在牆角後面，PPO 急轉切到牆角 | 獎勵扣 k·\|Δω\| 和急轉 k·\|ω\|（\|ω\| > 1） | C1 62 → 95 %（種子 0）；急轉步數 5.7 → 1.0 % | 偶爾還是會碰牆角 |
 | 5 | **Hybrid**（平常 DWA，路被擋住換 PPO） | A*+DWA 靜態地圖很穩但閃不了會動的東西；A*+PPO 靜態地圖比較弱 | 連續 3 次（0.6 s）檢查到路線 0.12 m 內有障礙就換 PPO，一次沒擋就換回 DWA；PPO 不重新訓練 | **6/8**（A*+PPO 4/8、A*+DWA 7/8）；C1 更平順；Gazebo **20/20** | C3b 迎面行人 0 % |
-| 6 | **行人運動預測**（受 DRL-VO 啟發） | 單張光達畫面分不出行人和柱子，所有方法都撞上迎面行人 | 追蹤光達點群、估速度、等速預測 3 秒；預測位置膨脹 0.6 m 放進 A* 地圖，每 0.4 秒重新規劃；有東西在 3 m 內靠近時 Hybrid 換 PPO；PPO 看不到速度、不重新訓練 | C3b 0.4 m/s：A*+PPO 16 → 88 %、Hybrid 0 → 75 %、A*+DWA 0 → 58 %；0.8 m/s：59 %、62 %、10 %（原本全部 0 %） | 0.8 m/s 沒有任何方法達到 80 % 過關標準 |
+| 6 | **行人運動預測**（受 DRL-VO 啟發） | 單張光達畫面分不出行人和柱子，所有方法都撞上迎面行人 | 追蹤光達點群、估速度、等速預測 3 秒；預測位置膨脹 0.6 m 放進 A* 地圖，每 0.4 秒重新規劃；有東西在 3 m 內靠近時 Hybrid 換 PPO；PPO 看不到速度、不重新訓練 | C3b 0.4 m/s：A*+PPO 16 → 88 %、Hybrid 0 → 75 %（另一次執行 83 %，見下方說明）、A*+DWA 0 → 58 %；0.8 m/s：59 %、62 %、10 %（原本全部 0 %） | 0.8 m/s 沒有任何方法達到 80 % 過關標準 |
 
 ### 回到目標：每一關告訴我們什麼
 
@@ -354,5 +356,6 @@ Methods: `ppo`, `lstm`, `astar_ppo`, `dwa`, `astar_dwa`, `hybrid` (add `-p repla
 * 限制：模擬器的加速度上限是假設值；真車的輪速耦合沒有加進模擬，15 個動作裡有 6 個真車做不到；測試的行人是等速直線走，正好是預測器最有利的情況；每個種子 40 回合，59 % 和 62 % 這種差距沒有意義。
 * 過關數的兩種算法：簡報（和上面的總表）把 C4 換成 C3b；`RESULTS.md` 用 C4。每個方法都過 C4、都沒過 C3b，所以 `RESULTS.md` 的過關數剛好都多 1。
 * 行人預測和模型誤差測試的程式有附上（`predict_pipeline.py`、`mismatch_eval.py`），但每回合紀錄沒有附上，這個 repo 裡也還沒重跑過；數字來自簡報。
+* Hybrid + 行人預測在 C3b 0.4 m/s：本 README 使用的那次是 75 %（三個種子 72.5 / 82.5 / 70）；作者在自己的伺服器用相同設定另外跑了一次，得到 83 %。那次的每個種子數字和紀錄沒有附上，所以不算過關。
 * 想確認「在你的電腦上會得到一樣的答案」：進 `sim2d_levels` 資料夾執行 `python verify.py`，應該看到 `ALL MATCH`。用附上的模型考試是逐回合完全一樣的；重新訓練會得到「差不多但不完全一樣」的模型，所以模型本身也一起附上。
 * 每個實驗怎麼練、怎麼考、結果在哪個資料夾：`EXPERIMENTS.md`。Gazebo 的 ROS 2 套件在 `gazebo/barn_gazebo/`（安裝說明是中文）。
